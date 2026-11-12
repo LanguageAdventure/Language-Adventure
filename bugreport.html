@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report a bug | Language Adventure</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFCC00">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.ico" sizes="any">
+<style>
+  .bug { max-width: 640px; margin: 32px auto; padding: 0 16px; font-family: Nunito, sans-serif; }
+  .bug h1 { font-family: Fredoka, sans-serif; }
+  .bug label { display: block; font-weight: 800; margin: 16px 0 6px; }
+  .bug input, .bug textarea, .bug select { width: 100%; box-sizing: border-box; padding: 10px; font: inherit; border: 2px solid #222; border-radius: 8px; }
+  .bug textarea { min-height: 160px; }
+  .bug button { margin-top: 20px; padding: 12px 28px; font: 800 18px Nunito, sans-serif; background: #fff; border: 2px solid #222; border-radius: 10px; cursor: pointer; }
+  .bug .meta { color: #555; font-size: 14px; }
+  .bug .hp { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<main class="bug">
+  <h1 data-t="title">Report a bug</h1>
+  <p data-t="intro">Thanks for testing Language Adventure! Tell me what went wrong and I'll fix it.</p>
+  <form id="bug-form">
+    <label for="what" data-t="q1">What happened?</label>
+    <textarea id="what" name="what_happened" required></textarea>
+    <label for="expected" data-t="q2">Any additional information or thoughts?</label>
+    <textarea id="expected" name="additional_info" style="min-height:80px"></textarea>
+    <label for="email" data-t="email">Your email (optional, only if you want a reply)</label>
+    <input id="email" name="email" type="email">
+    <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off">
+    <p class="meta" id="meta"></p>
+    <button type="submit" data-t="send">Send</button>
+    <p id="status" role="status"></p>
+  </form>
+</main>
+<script>
+(function () {
+  var LANGS = {"-1": "?", "0": "none", "1": "French", "2": "German", "3": "Mongolian", "4": "Portuguese", "5": "Italian", "6": "Spanish", "7": "Polish", "8": "Mandarin", "9": "Vietnamese", "10": "Turkish"};
+  var q = new URLSearchParams(location.search);
+  var T = {
+    en: {title: "Report a bug", intro: "Thanks for testing Language Adventure! Tell me what went wrong and I'll fix it.", q1: "What happened?", q2: "Any additional information or thoughts?", email: "Your email (optional, only if you want a reply)", send: "Send", sending: "Sending...", ok: "Sent. Thank you! You can close this tab and go back to the game.", err: "Sorry, that didn't send. Please try again."},
+    fr: {title: "Signaler un bug", intro: "Merci de tester Language Adventure ! Dis-moi ce qui n'a pas marché et je le corrigerai.", q1: "Que s'est-il passé ?", q2: "Des informations ou des remarques en plus ?", email: "Ton e-mail (facultatif, seulement si tu veux une réponse)", send: "Envoyer", sending: "Envoi...", ok: "Envoyé. Merci ! Tu peux fermer cet onglet et retourner au jeu.", err: "Désolé, l'envoi a échoué. Réessaie."},
+    de: {title: "Fehler melden", intro: "Danke, dass du Language Adventure testest! Sag mir, was schiefgelaufen ist, und ich behebe es.", q1: "Was ist passiert?", q2: "Weitere Infos oder Gedanken?", email: "Deine E-Mail (optional, nur wenn du eine Antwort möchtest)", send: "Senden", sending: "Wird gesendet...", ok: "Gesendet. Danke! Du kannst diesen Tab schließen und zum Spiel zurückkehren.", err: "Das hat leider nicht geklappt. Bitte versuch es noch einmal."},
+    mn: {title: "Алдаа мэдээлэх", intro: "Language Adventure-г туршсанд баярлалаа! Юу буруу болсныг хэлээрэй, би засна.", q1: "Юу болсон бэ?", q2: "Нэмэлт мэдээлэл эсвэл санал байна уу?", email: "Таны имэйл (заавал биш, хариу авахыг хүсвэл)", send: "Илгээх", sending: "Илгээж байна...", ok: "Илгээлээ. Баярлалаа! Энэ цонхыг хаагаад тоглоом руугаа буцаж болно.", err: "Уучлаарай, илгээгдсэнгүй. Дахин оролдоно уу."},
+    pt: {title: "Reportar um erro", intro: "Obrigado por testares o Language Adventure! Diz-me o que correu mal e eu corrijo.", q1: "O que aconteceu?", q2: "Mais alguma informação ou ideia?", email: "O teu e-mail (opcional, só se quiseres resposta)", send: "Enviar", sending: "A enviar...", ok: "Enviado. Obrigado! Podes fechar este separador e voltar ao jogo.", err: "Desculpa, não foi enviado. Tenta outra vez."},
+    it: {title: "Segnala un bug", intro: "Grazie per aver provato Language Adventure! Dimmi cosa è andato storto e lo sistemerò.", q1: "Cosa è successo?", q2: "Altre informazioni o pensieri?", email: "La tua email (facoltativa, solo se vuoi una risposta)", send: "Invia", sending: "Invio in corso...", ok: "Inviato. Grazie! Puoi chiudere questa scheda e tornare al gioco.", err: "Spiacente, l'invio non è riuscito. Riprova."},
+    es: {title: "Informar de un error", intro: "¡Gracias por probar Language Adventure! Cuéntame qué ha fallado y lo arreglaré.", q1: "¿Qué ha pasado?", q2: "¿Alguna información o comentario más?", email: "Tu correo (opcional, solo si quieres respuesta)", send: "Enviar", sending: "Enviando...", ok: "Enviado. ¡Gracias! Puedes cerrar esta pestaña y volver al juego.", err: "Lo siento, no se ha enviado. Inténtalo de nuevo."},
+    pl: {title: "Zgłoś błąd", intro: "Dzięki za testowanie Language Adventure! Napisz, co poszło nie tak, a to naprawię.", q1: "Co się stało?", q2: "Jakieś dodatkowe informacje lub uwagi?", email: "Twój e-mail (opcjonalnie, tylko jeśli chcesz odpowiedź)", send: "Wyślij", sending: "Wysyłanie...", ok: "Wysłano. Dziękuję! Możesz zamknąć tę kartę i wrócić do gry.", err: "Niestety nie udało się wysłać. Spróbuj ponownie."},
+    vi: {title: "Báo lỗi", intro: "Cảm ơn bạn đã chơi thử Language Adventure! Hãy cho tôi biết lỗi gì đã xảy ra và tôi sẽ sửa.", q1: "Chuyện gì đã xảy ra?", q2: "Bạn có thông tin hoặc ý kiến gì thêm không?", email: "Email của bạn (không bắt buộc, chỉ khi bạn muốn được trả lời)", send: "Gửi", sending: "Đang gửi...", ok: "Đã gửi. Cảm ơn bạn! Bạn có thể đóng tab này và quay lại trò chơi.", err: "Xin lỗi, chưa gửi được. Vui lòng thử lại."},
+    tr: {title: "Hata bildir", intro: "Language Adventure'ı test ettiğin için teşekkürler! Neyin ters gittiğini söyle, düzelteyim.", q1: "Ne oldu?", q2: "Eklemek istediğin bilgi ya da düşünce var mı?", email: "E-postan (isteğe bağlı, sadece cevap istersen)", send: "Gönder", sending: "Gönderiliyor...", ok: "Gönderildi. Teşekkürler! Bu sekmeyi kapatıp oyuna dönebilirsin.", err: "Üzgünüm, gönderilemedi. Lütfen tekrar dene."}
+  };
+  var CODE = {"1": "fr", "2": "de", "3": "mn", "4": "pt", "5": "it", "6": "es", "7": "pl", "9": "vi", "10": "tr"};
+  var t = T[CODE[q.get('lang')]] || T.en;
+  document.documentElement.lang = CODE[q.get('lang')] || 'en';
+  document.title = t.title + ' | Language Adventure';
+  document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = t[n.getAttribute('data-t')]; });
+  var scene = q.get('scene') || 'unknown';
+  var lang = LANGS[q.get('lang')] || q.get('lang') || 'unknown';
+  document.getElementById('meta').textContent = 'Scene: ' + scene + ' · Subtitles: ' + lang;
+  var f = document.getElementById('bug-form'), st = document.getElementById('status'), b = f.querySelector('button');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = {};
+    new FormData(f).forEach(function (v, k) { d[k] = v; });
+    if (d._honey) return;
+    if (!d.email) delete d.email;
+    delete d._honey;
+    d.scene = scene; d.subtitles = lang;
+    d._subject = 'Language Adventure bug report (' + scene + ')';
+    d._template = 'table'; d._captcha = 'false';
+    b.disabled = true; st.textContent = t.sending;
+    fetch('https://formsubmit.co/ajax/991c490e3a5f892537234eb38fdbd543', {
+      method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify(d)
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && (j.success === true || j.success === 'true')) { f.reset(); st.textContent = t.ok; }
+      else throw 0;
+    }).catch(function () { b.disabled = false; st.textContent = t.err; });
+  });
+})();
+</script>
+</body>
+</html>
