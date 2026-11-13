@@ -76,8 +76,9 @@
   document.title = t.title + ' | Language Adventure';
   document.querySelectorAll('[data-t]').forEach(function (n) { n.textContent = t[n.getAttribute('data-t')]; });
   var scene = q.get('scene') || 'unknown';
+  var ver = q.get('v') || 'unknown';
   var lang = LANGS[q.get('lang')] || q.get('lang') || 'unknown';
-  document.getElementById('meta').textContent = 'Scene: ' + scene + ' · Subtitles: ' + lang;
+  document.getElementById('meta').textContent = 'Version: ' + ver + ' · Scene: ' + scene + ' · Subtitles: ' + lang;
   var f = document.getElementById('bug-form'), st = document.getElementById('status'), b = f.querySelector('button');
   f.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -86,8 +87,8 @@
     if (d._honey) return;
     if (!d.email) delete d.email;
     delete d._honey;
-    d.scene = scene; d.subtitles = lang;
-    d._subject = 'Language Adventure bug report (' + scene + ')';
+    d.version = ver; d.scene = scene; d.subtitles = lang;
+    d._subject = 'Language Adventure bug report v' + ver + ' (' + scene + ')';
     d._template = 'table'; d._captcha = 'false';
     b.disabled = true; st.textContent = t.sending;
     fetch('https://formsubmit.co/ajax/991c490e3a5f892537234eb38fdbd543', {
