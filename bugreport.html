@@ -17,6 +17,9 @@
   .bug textarea { min-height: 160px; }
   .bug button { margin-top: 20px; padding: 12px 28px; font: 800 18px Nunito, sans-serif; background: #fff; border: 2px solid #222; border-radius: 10px; cursor: pointer; }
   .bug .meta { color: #555; font-size: 14px; }
+  .bug .opts { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .bug .opts label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; margin: 0; }
+  .bug .opts input { width: auto; }
   .bug .hp { position: absolute; left: -9999px; }
 </style>
 </head>
@@ -25,6 +28,20 @@
   <h1 data-t="title">Report a bug</h1>
   <p data-t="intro">Thanks for testing Language Adventure! Tell me what went wrong and I'll fix it.</p>
   <form id="bug-form">
+    <label data-t="type">What kind of problem? (optional)</label>
+    <div class="opts">
+      <label><input type="checkbox" name="type" value="Bug"> <span data-t="t_bug">Bug</span></label>
+      <label><input type="checkbox" name="type" value="Crash"> <span data-t="t_crash">Crash</span></label>
+      <label><input type="checkbox" name="type" value="Translation/text"> <span data-t="t_text">Translation/text</span></label>
+      <label><input type="checkbox" name="type" value="Audio"> <span data-t="t_audio">Audio</span></label>
+      <label><input type="checkbox" name="type" value="I'm stuck!"> <span data-t="t_stuck">I'm stuck!</span></label>
+    </div>
+    <label data-t="platform">Platform</label>
+    <div class="opts">
+      <label><input type="radio" name="platform" value="Windows"> Windows</label>
+      <label><input type="radio" name="platform" value="Mac"> Mac</label>
+      <label><input type="radio" name="platform" value="Linux"> Linux</label>
+    </div>
     <label for="what" data-t="q1">What happened?</label>
     <textarea id="what" name="what_happened" required></textarea>
     <label for="expected" data-t="q2">Any additional information or thoughts?</label>
@@ -42,16 +59,16 @@
   var LANGS = {"-1": "?", "0": "none", "1": "French", "2": "German", "3": "Mongolian", "4": "Portuguese", "5": "Italian", "6": "Spanish", "7": "Polish", "8": "Mandarin", "9": "Vietnamese", "10": "Turkish"};
   var q = new URLSearchParams(location.search);
   var T = {
-    en: {title: "Report a bug", intro: "Thanks for testing Language Adventure! Tell me what went wrong and I'll fix it.", q1: "What happened?", q2: "Any additional information or thoughts?", email: "Your email (optional, only if you want a reply)", send: "Send", sending: "Sending...", ok: "Sent. Thank you! You can close this tab and go back to the game.", err: "Sorry, that didn't send. Please try again."},
-    fr: {title: "Signaler un bug", intro: "Merci de tester Language Adventure ! Dis-moi ce qui n'a pas marché et je le corrigerai.", q1: "Que s'est-il passé ?", q2: "Des informations ou des remarques en plus ?", email: "Ton e-mail (facultatif, seulement si tu veux une réponse)", send: "Envoyer", sending: "Envoi...", ok: "Envoyé. Merci ! Tu peux fermer cet onglet et retourner au jeu.", err: "Désolé, l'envoi a échoué. Réessaie."},
-    de: {title: "Fehler melden", intro: "Danke, dass du Language Adventure testest! Sag mir, was schiefgelaufen ist, und ich behebe es.", q1: "Was ist passiert?", q2: "Weitere Infos oder Gedanken?", email: "Deine E-Mail (optional, nur wenn du eine Antwort möchtest)", send: "Senden", sending: "Wird gesendet...", ok: "Gesendet. Danke! Du kannst diesen Tab schließen und zum Spiel zurückkehren.", err: "Das hat leider nicht geklappt. Bitte versuch es noch einmal."},
-    mn: {title: "Алдаа мэдээлэх", intro: "Language Adventure-г туршсанд баярлалаа! Юу буруу болсныг хэлээрэй, би засна.", q1: "Юу болсон бэ?", q2: "Нэмэлт мэдээлэл эсвэл санал байна уу?", email: "Таны имэйл (заавал биш, хариу авахыг хүсвэл)", send: "Илгээх", sending: "Илгээж байна...", ok: "Илгээлээ. Баярлалаа! Энэ цонхыг хаагаад тоглоом руугаа буцаж болно.", err: "Уучлаарай, илгээгдсэнгүй. Дахин оролдоно уу."},
-    pt: {title: "Reportar um erro", intro: "Obrigado por testares o Language Adventure! Diz-me o que correu mal e eu corrijo.", q1: "O que aconteceu?", q2: "Mais alguma informação ou ideia?", email: "O teu e-mail (opcional, só se quiseres resposta)", send: "Enviar", sending: "A enviar...", ok: "Enviado. Obrigado! Podes fechar este separador e voltar ao jogo.", err: "Desculpa, não foi enviado. Tenta outra vez."},
-    it: {title: "Segnala un bug", intro: "Grazie per aver provato Language Adventure! Dimmi cosa è andato storto e lo sistemerò.", q1: "Cosa è successo?", q2: "Altre informazioni o pensieri?", email: "La tua email (facoltativa, solo se vuoi una risposta)", send: "Invia", sending: "Invio in corso...", ok: "Inviato. Grazie! Puoi chiudere questa scheda e tornare al gioco.", err: "Spiacente, l'invio non è riuscito. Riprova."},
-    es: {title: "Informar de un error", intro: "¡Gracias por probar Language Adventure! Cuéntame qué ha fallado y lo arreglaré.", q1: "¿Qué ha pasado?", q2: "¿Alguna información o comentario más?", email: "Tu correo (opcional, solo si quieres respuesta)", send: "Enviar", sending: "Enviando...", ok: "Enviado. ¡Gracias! Puedes cerrar esta pestaña y volver al juego.", err: "Lo siento, no se ha enviado. Inténtalo de nuevo."},
-    pl: {title: "Zgłoś błąd", intro: "Dzięki za testowanie Language Adventure! Napisz, co poszło nie tak, a to naprawię.", q1: "Co się stało?", q2: "Jakieś dodatkowe informacje lub uwagi?", email: "Twój e-mail (opcjonalnie, tylko jeśli chcesz odpowiedź)", send: "Wyślij", sending: "Wysyłanie...", ok: "Wysłano. Dziękuję! Możesz zamknąć tę kartę i wrócić do gry.", err: "Niestety nie udało się wysłać. Spróbuj ponownie."},
-    vi: {title: "Báo lỗi", intro: "Cảm ơn bạn đã chơi thử Language Adventure! Hãy cho tôi biết lỗi gì đã xảy ra và tôi sẽ sửa.", q1: "Chuyện gì đã xảy ra?", q2: "Bạn có thông tin hoặc ý kiến gì thêm không?", email: "Email của bạn (không bắt buộc, chỉ khi bạn muốn được trả lời)", send: "Gửi", sending: "Đang gửi...", ok: "Đã gửi. Cảm ơn bạn! Bạn có thể đóng tab này và quay lại trò chơi.", err: "Xin lỗi, chưa gửi được. Vui lòng thử lại."},
-    tr: {title: "Hata bildir", intro: "Language Adventure'ı test ettiğin için teşekkürler! Neyin ters gittiğini söyle, düzelteyim.", q1: "Ne oldu?", q2: "Eklemek istediğin bilgi ya da düşünce var mı?", email: "E-postan (isteğe bağlı, sadece cevap istersen)", send: "Gönder", sending: "Gönderiliyor...", ok: "Gönderildi. Teşekkürler! Bu sekmeyi kapatıp oyuna dönebilirsin.", err: "Üzgünüm, gönderilemedi. Lütfen tekrar dene."}
+    en: {type: "What kind of problem? (optional)", platform: "Platform", t_bug: "Bug", t_crash: "Crash", t_text: "Translation/text", t_audio: "Audio", t_stuck: "I'm stuck!", title: "Report a bug", intro: "Thanks for testing Language Adventure! Tell me what went wrong and I'll fix it.", q1: "What happened?", q2: "Any additional information or thoughts?", email: "Your email (optional, only if you want a reply)", send: "Send", sending: "Sending...", ok: "Sent. Thank you! You can close this tab and go back to the game.", err: "Sorry, that didn't send. Please try again."},
+    fr: {type: "Quel genre de problème ? (facultatif)", platform: "Plateforme", t_bug: "Bug", t_crash: "Plantage", t_text: "Traduction/texte", t_audio: "Son", t_stuck: "Je suis bloqué !", title: "Signaler un bug", intro: "Merci de tester Language Adventure ! Dis-moi ce qui n'a pas marché et je le corrigerai.", q1: "Que s'est-il passé ?", q2: "Des informations ou des remarques en plus ?", email: "Ton e-mail (facultatif, seulement si tu veux une réponse)", send: "Envoyer", sending: "Envoi...", ok: "Envoyé. Merci ! Tu peux fermer cet onglet et retourner au jeu.", err: "Désolé, l'envoi a échoué. Réessaie."},
+    de: {type: "Was für ein Problem? (optional)", platform: "Plattform", t_bug: "Bug", t_crash: "Absturz", t_text: "Übersetzung/Text", t_audio: "Audio", t_stuck: "Ich stecke fest!", title: "Fehler melden", intro: "Danke, dass du Language Adventure testest! Sag mir, was schiefgelaufen ist, und ich behebe es.", q1: "Was ist passiert?", q2: "Weitere Infos oder Gedanken?", email: "Deine E-Mail (optional, nur wenn du eine Antwort möchtest)", send: "Senden", sending: "Wird gesendet...", ok: "Gesendet. Danke! Du kannst diesen Tab schließen und zum Spiel zurückkehren.", err: "Das hat leider nicht geklappt. Bitte versuch es noch einmal."},
+    mn: {type: "Ямар асуудал вэ? (заавал биш)", platform: "Платформ", t_bug: "Алдаа", t_crash: "Гацсан/унтарсан", t_text: "Орчуулга/текст", t_audio: "Дуу", t_stuck: "Би гацчихлаа!", title: "Алдаа мэдээлэх", intro: "Language Adventure-г туршсанд баярлалаа! Юу буруу болсныг хэлээрэй, би засна.", q1: "Юу болсон бэ?", q2: "Нэмэлт мэдээлэл эсвэл санал байна уу?", email: "Таны имэйл (заавал биш, хариу авахыг хүсвэл)", send: "Илгээх", sending: "Илгээж байна...", ok: "Илгээлээ. Баярлалаа! Энэ цонхыг хаагаад тоглоом руугаа буцаж болно.", err: "Уучлаарай, илгээгдсэнгүй. Дахин оролдоно уу."},
+    pt: {type: "Que tipo de problema? (opcional)", platform: "Plataforma", t_bug: "Erro", t_crash: "Falha/crash", t_text: "Tradução/texto", t_audio: "Áudio", t_stuck: "Estou preso!", title: "Reportar um erro", intro: "Obrigado por testares o Language Adventure! Diz-me o que correu mal e eu corrijo.", q1: "O que aconteceu?", q2: "Mais alguma informação ou ideia?", email: "O teu e-mail (opcional, só se quiseres resposta)", send: "Enviar", sending: "A enviar...", ok: "Enviado. Obrigado! Podes fechar este separador e voltar ao jogo.", err: "Desculpa, não foi enviado. Tenta outra vez."},
+    it: {type: "Che tipo di problema? (facoltativo)", platform: "Piattaforma", t_bug: "Bug", t_crash: "Crash", t_text: "Traduzione/testo", t_audio: "Audio", t_stuck: "Sono bloccato!", title: "Segnala un bug", intro: "Grazie per aver provato Language Adventure! Dimmi cosa è andato storto e lo sistemerò.", q1: "Cosa è successo?", q2: "Altre informazioni o pensieri?", email: "La tua email (facoltativa, solo se vuoi una risposta)", send: "Invia", sending: "Invio in corso...", ok: "Inviato. Grazie! Puoi chiudere questa scheda e tornare al gioco.", err: "Spiacente, l'invio non è riuscito. Riprova."},
+    es: {type: "¿Qué tipo de problema? (opcional)", platform: "Plataforma", t_bug: "Error", t_crash: "Cierre inesperado", t_text: "Traducción/texto", t_audio: "Audio", t_stuck: "¡Estoy atascado!", title: "Informar de un error", intro: "¡Gracias por probar Language Adventure! Cuéntame qué ha fallado y lo arreglaré.", q1: "¿Qué ha pasado?", q2: "¿Alguna información o comentario más?", email: "Tu correo (opcional, solo si quieres respuesta)", send: "Enviar", sending: "Enviando...", ok: "Enviado. ¡Gracias! Puedes cerrar esta pestaña y volver al juego.", err: "Lo siento, no se ha enviado. Inténtalo de nuevo."},
+    pl: {type: "Jaki to problem? (opcjonalnie)", platform: "Platforma", t_bug: "Błąd", t_crash: "Awaria", t_text: "Tłumaczenie/tekst", t_audio: "Dźwięk", t_stuck: "Utknąłem!", title: "Zgłoś błąd", intro: "Dzięki za testowanie Language Adventure! Napisz, co poszło nie tak, a to naprawię.", q1: "Co się stało?", q2: "Jakieś dodatkowe informacje lub uwagi?", email: "Twój e-mail (opcjonalnie, tylko jeśli chcesz odpowiedź)", send: "Wyślij", sending: "Wysyłanie...", ok: "Wysłano. Dziękuję! Możesz zamknąć tę kartę i wrócić do gry.", err: "Niestety nie udało się wysłać. Spróbuj ponownie."},
+    vi: {type: "Loại vấn đề gì? (không bắt buộc)", platform: "Nền tảng", t_bug: "Lỗi", t_crash: "Trò chơi bị thoát", t_text: "Bản dịch/chữ", t_audio: "Âm thanh", t_stuck: "Tôi bị kẹt!", title: "Báo lỗi", intro: "Cảm ơn bạn đã chơi thử Language Adventure! Hãy cho tôi biết lỗi gì đã xảy ra và tôi sẽ sửa.", q1: "Chuyện gì đã xảy ra?", q2: "Bạn có thông tin hoặc ý kiến gì thêm không?", email: "Email của bạn (không bắt buộc, chỉ khi bạn muốn được trả lời)", send: "Gửi", sending: "Đang gửi...", ok: "Đã gửi. Cảm ơn bạn! Bạn có thể đóng tab này và quay lại trò chơi.", err: "Xin lỗi, chưa gửi được. Vui lòng thử lại."},
+    tr: {type: "Ne tür bir sorun? (isteğe bağlı)", platform: "Platform", t_bug: "Hata", t_crash: "Çökme", t_text: "Çeviri/metin", t_audio: "Ses", t_stuck: "Takıldım!", title: "Hata bildir", intro: "Language Adventure'ı test ettiğin için teşekkürler! Neyin ters gittiğini söyle, düzelteyim.", q1: "Ne oldu?", q2: "Eklemek istediğin bilgi ya da düşünce var mı?", email: "E-postan (isteğe bağlı, sadece cevap istersen)", send: "Gönder", sending: "Gönderiliyor...", ok: "Gönderildi. Teşekkürler! Bu sekmeyi kapatıp oyuna dönebilirsin.", err: "Üzgünüm, gönderilemedi. Lütfen tekrar dene."}
   };
   var CODE = {"1": "fr", "2": "de", "3": "mn", "4": "pt", "5": "it", "6": "es", "7": "pl", "9": "vi", "10": "tr"};
   var t = T[CODE[q.get('lang')]] || T.en;
@@ -65,7 +82,7 @@
   f.addEventListener('submit', function (e) {
     e.preventDefault();
     var d = {};
-    new FormData(f).forEach(function (v, k) { d[k] = v; });
+    new FormData(f).forEach(function (v, k) { d[k] = d[k] ? d[k] + ', ' + v : v; });
     if (d._honey) return;
     if (!d.email) delete d.email;
     delete d._honey;
